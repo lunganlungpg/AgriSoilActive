@@ -225,3 +225,17 @@ def test_stratified_covers_strata() -> None:
     rows = GRID.rows[idx]
     # every quarter of the field (5 rows) receives samples
     assert all(np.any((rows >= 5 * k) & (rows < 5 * (k + 1))) for k in range(4))
+
+
+def test_maximin_pairs_contains_close_pairs() -> None:
+    from agrisoilactive.baselines import maximin_pairs
+
+    idx = maximin_pairs(GRID, 30, np.random.default_rng(0), pair_fraction=0.2)
+    D = np.linalg.norm(GRID.coords[idx][:, None] - GRID.coords[idx][None], axis=2)
+    np.fill_diagonal(D, np.inf)
+    assert np.sum(D.min(1) <= 1.0 + 1e-9) >= 2 * 6  # 6 pairs -> at least 12 close points
+    # pair_fraction = 0 reduces exactly to the maximin design
+    a = maximin_pairs(GRID, 25, np.random.default_rng(4), pair_fraction=0.0)
+    assert np.array_equal(a, maximin(GRID, 25, np.random.default_rng(4)))
+    with pytest.raises(ValueError):
+        maximin_pairs(GRID, 10, np.random.default_rng(0), pair_fraction=1.0)

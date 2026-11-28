@@ -72,12 +72,22 @@ def demo(
         ),
         out / "reconstruction",
     )
+    pretty = {
+        "srs": "Random",
+        "systematic": "Systematic",
+        "stratified": "Stratified",
+        "maximin": "Maximin",
+        "lhs": "Latin hypercube",
+        "maximin_pairs": "Maximin + pairs",
+    }
     designs = {
-        name: get_design(name)(grid, budget, np.random.default_rng(seed)) for name in DESIGNS
+        pretty.get(name, name): get_design(name)(grid, budget, np.random.default_rng(seed))
+        for name in DESIGNS
     }
     designs["AL-IMSE"] = cp.sampled
     P.save_figure(
-        P.plot_design_gallery(grid, designs, background=real.Z, ncols=6), out / "design_gallery"
+        P.plot_design_gallery(grid, designs, background=real.Z, ncols=len(designs)),
+        out / "design_gallery",
     )
     P.save_figure(P.plot_acquisition_steps(grid, res.history), out / "acquisition_steps")
     blocks = rank_blocks(cp.mean, 4)
