@@ -44,11 +44,11 @@ how much.
 import numpy as np
 from agrisoilactive import FieldGrid, make_scenario
 
-grid = FieldGrid(n_rows=20, n_cols=10)                 # 200 plots, 1 m apart
+grid = FieldGrid(n_rows=20, n_cols=10)  # 200 plots, 1 m apart
 field = make_scenario("hotspot", grid).simulate(np.random.default_rng(1))
 
-field.Z         # true fertility of every plot (you never see this in real life)
-field.observe([0, 5, 17])   # what the lab would report for plots 0, 5 and 17
+field.Z  # true fertility of every plot (you never see this in real life)
+field.observe([0, 5, 17])  # what the lab would report for plots 0, 5 and 17
 ```
 
 Built-in scenarios (`agrisoilactive scenarios` lists them):
@@ -66,14 +66,20 @@ Built-in scenarios (`agrisoilactive scenarios` lists them):
 Want your own? Combine pieces:
 
 ```python
-from agrisoilactive.field import (CompositeTrend, CovarianceModel, FieldScenario,
-                                  HotspotTrend, LinearTrend)
+from agrisoilactive.field import (
+    CompositeTrend,
+    CovarianceModel,
+    FieldScenario,
+    HotspotTrend,
+    LinearTrend,
+)
 
 my = FieldScenario(
-    grid, mu=30.0,
+    grid,
+    mu=30.0,
     trend=CompositeTrend((LinearTrend(5.0, angle_deg=90), HotspotTrend())),
     covariance=CovarianceModel("matern", sill=1.0, range_=3.0, nu=1.5),
-    sigma_lab=0.4,                       # lab measurement error (SD)
+    sigma_lab=0.4,  # lab measurement error (SD)
 )
 ```
 
@@ -88,7 +94,7 @@ instead of a silently wrong simulation.
 ```python
 from agrisoilactive.baselines import get_design
 
-idx = get_design("maximin")(grid, 30, np.random.default_rng(0))   # 30 plot numbers
+idx = get_design("maximin")(grid, 30, np.random.default_rng(0))  # 30 plot numbers
 ```
 
 Available: `srs` (random), `systematic` (regular grid), `stratified`
@@ -102,7 +108,7 @@ Available: `srs` (random), `systematic` (regular grid), `stratified`
 from agrisoilactive import make_surrogate
 
 model = make_surrogate("ok").fit(grid.coords[idx], field.observe(idx))
-mean, sd = model.predict(grid.coords, return_std=True)   # map + its uncertainty
+mean, sd = model.predict(grid.coords, return_std=True)  # map + its uncertainty
 ```
 
 | name | model | good at |
@@ -125,7 +131,7 @@ from agrisoilactive import ActiveLearner
 
 learner = ActiveLearner(surrogate="ok", acquisition="imse", budget=30, pilot_size=10)
 result = learner.run(field, np.random.default_rng(2))
-final = result.checkpoints[30]          # .mean, .sd, .sampled, .fit_info
+final = result.checkpoints[30]  # .mean, .sd, .sampled, .fit_info
 ```
 
 Acquisition rules (how the next sample is chosen):
@@ -147,6 +153,7 @@ Batch sampling, when the lab takes samples in groups: `batch_size=5`.
 
 ```python
 from agrisoilactive.metrics import field_metrics
+
 field_metrics(field.Z, final.mean, final.sd)
 # {'rmse': ..., 'mae': ..., 'bias': ..., 'r2': ..., 'hotspot_f1': ...,
 #  'coverage95': ..., 'width95': ..., 'crps': ...}
@@ -164,6 +171,7 @@ field_metrics(field.Z, final.mean, final.sd)
 
 ```python
 from agrisoilactive.downstream import evaluate_downstream
+
 evaluate_downstream(field.Z, final.mean, grid, np.random.default_rng(3))
 ```
 

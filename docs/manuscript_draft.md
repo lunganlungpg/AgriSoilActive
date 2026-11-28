@@ -6,7 +6,23 @@ been typed in by hand. Tables referenced here live in `reports/tables/`.*
 
 ## Abstract
 
-<!-- RESULTS-ABSTRACT -->
+Soil-fertility maps for field experiments must be built from few laboratory samples. We
+compared five static designs (simple random, systematic, stratified, maximin, Latin
+hypercube) with sequential active learning (max-variance, IMSE, mutual information,
+hybrid uncertainty + distance, query-by-committee) under kriging, P-spline, random-forest
+and gradient-boosting surrogates, on 200 simulated 200-plot fields for each of three
+field types (linear gradient, hotspots, anisotropic Matérn), at budgets of 20, 35 and 50
+samples, using common random numbers. IMSE active learning with ordinary kriging reduced
+RMSE relative to a maximin design only at the smallest budget (hotspot −6.5%, anisotropic
+−4.3%); at 50 samples all kriging-based active rules were within ±0.013 RMSE units of
+maximin. Max-variance sampling and tree-ensemble committees were consistently worse, and
+universal kriging helped on the gradient field. Plug-in REML kriging intervals under-covered
+(79–86% for nominal 95%), largely because space-filling and active designs, which lack close
+sample pairs, let REML collapse the nugget to zero in 43–47% of fits. Blocking a
+4-treatment trial on a maximin, systematic or active-learning kriging map raised relative efficiency over a completely
+randomised design to 2.9–4.2 (oracle 4.9–5.0), well above conventional geometric blocking
+(2.2–3.6). For fields of this size, a well-spread design with kriging captures nearly all of
+the benefit of active learning except at very tight budgets.
 
 ## 1. Introduction
 
@@ -108,11 +124,110 @@ against the reference *Maximin + OK*.
 
 ## 3. Results
 
-<!-- RESULTS -->
+All 30,600 method × budget × replicate evaluations completed; no surrogate fit raised an
+error (Table S-diagnostics in `reports/tables/tables.md`). Unless stated otherwise, values
+are means (MCSE) over $M=200$ replicates, and differences are CRN-paired against
+*Maximin + OK*.
+
+### 3.1 Map accuracy
+
+**Budget dependence of active learning (Fig. 1).** At $B=20$ (10 pilot + 10 adaptive
+samples), IMSE active learning with OK reduced RMSE by 0.068 (0.017) on the hotspot field
+(1.050 → 0.982) and by 0.031 (0.011) on the anisotropic field (0.716 → 0.686); on the
+linear-gradient field the difference was −0.005 (0.007). Mutual information behaved
+similarly (−0.054 (0.016) and −0.019 (0.011)), and batch IMSE with $q=5$ lost almost
+nothing relative to one-at-a-time IMSE. By $B=35$ only the anisotropic advantage remained
+(−0.015 (0.007)); by $B=50$ every kriging-based active rule lay within ±0.013 of maximin
+(e.g. hotspot IMSE +0.013 (0.006), anisotropic −0.001 (0.005)).
+
+**Static designs.** Systematic and maximin designs were statistically indistinguishable at
+$B=50$ (differences ≤ 0.008), and systematic sampling was the best single method on the
+hotspot field at $B=20$ (−0.085 (0.017) versus maximin). Stratified sampling was slightly
+worse (+0.012 to +0.027), Latin hypercube and SRS clearly worse (+0.046 to +0.088 at $B=50$).
+
+**Acquisition rules.** Pure max-variance (ALM) was the weakest kriging rule: +0.039 (0.016)
+on the hotspot field at $B=20$ and +0.020 (0.006) on the gradient field at $B=50$, consistent
+with its tendency to sample the field boundary. The hybrid distance-penalised rule removed
+that penalty but did not improve on IMSE.
+
+**Surrogates (Fig. 2).** Surrogate choice mattered more than acquisition. At $B=50$,
+QBC with random forests and boosting ensembles had RMSE ratios of 1.13–1.42 relative to
+maximin + OK, and IMSE with P-splines 1.08–1.31. With the same maximin design, RF was
+competitive only on the gradient field (ratio 1.00), where the oblique-coordinate features
+capture the planar trend. Universal kriging with a linear drift reduced RMSE on the gradient
+field by 0.028 (0.006) and was neutral elsewhere. Hotspot-detection F1 followed the same
+ordering (`fig5_hotspot_f1`).
+
+### 3.2 Calibration (Fig. 4)
+
+Ordinary-kriging 95% intervals under-covered for every design: 0.79–0.86 for maximin,
+systematic and all active designs at $B=50$, and 0.83–0.90 for SRS and LHS. Pooling all
+budgets, kriging fits whose REML optimum lay on a parameter bound — almost always a nugget
+at its lower bound — covered 0.67–0.76, against 0.83–0.89 for interior optima (MCSE ≤ 0.002).
+The share of boundary fits was 25% for SRS, 29% for LHS, 33% for stratified, and 43–47% for
+maximin, systematic and the active rules. The RF tree spread over-covered (0.98–0.99, very
+wide intervals), whereas boosting ensembles and P-spline Bayesian intervals under-covered
+(0.65–0.83). The null-calibration test (true stationary GP, known parameters) recovered
+nominal coverage, confirming that the shortfall comes from parameter estimation and model
+misspecification, not from the predictor.
+
+### 3.3 Downstream trial efficiency (Fig. 6)
+
+Blocking a 4-treatment trial on the $B=50$ kriging map raised RE over CRD to 2.93–2.98
+(hotspot), 3.16–3.19 (anisotropic) and 4.02–4.17 (gradient) for maximin, systematic and
+active kriging designs (SRS + OK: 2.68, 2.91, 3.99), against
+2.22, 2.96 and 3.61 for conventional geometric blocks and 4.91–4.98 for blocks built from
+the true field. Maps therefore recovered about half of the attainable gain on the patchy
+fields and about 78% on the gradient field. Differences among the maximin, systematic and active kriging
+designs were negligible (≤ 0.05; 0.15 including universal kriging on the gradient field),
+whereas weaker surrogates (QBC-RF/GBM) lost 0.55–0.72 RE units on the
+patchy fields — in the hotspot case falling to the level of geometric blocking.
+
+### 3.4 Computation
+
+Active kriging required ≈ 1.3 s per replicate to $B=50$ (≈ 0.03 s per acquisition step on
+one CPU core) versus 0.03 s for random/systematic/stratified/LHS designs and 0.19 s for
+maximin (exchange algorithm). Committee methods were slowest (1.8–3.6 s). Of 100,800
+kriging refits inside active loops, 220 (0.2%) ended without L-BFGS-B convergence; of
+24,000 P-spline GCV searches, 760 (3.2%) hit the Nelder–Mead iteration limit. All were
+retained and flagged.
 
 ## 4. Discussion
 
-<!-- DISCUSSION -->
+**Why active learning gives little at moderate budgets.** For a GP surrogate with fixed
+covariance parameters, posterior variance depends only on sample locations, so ALM, IMSE and
+MI are deterministic space-filling rules; the data enter only through re-estimated
+parameters. When those parameters are poorly identified from 10–20 samples, the adaptive rule
+mostly reproduces what a maximin or systematic design achieves in one step. The advantage we
+observed at $B=20$ on the hotspot and anisotropic fields is consistent with the estimated
+range and anisotropy beginning to steer sampling once a few observations reveal them; it
+vanished once the static design itself became dense enough.
+
+**Calibration is a design problem.** Designs that maximise spread contain no short-distance
+pairs, so the nugget is weakly identified and REML often sets it to zero, producing
+over-confident intervals. This echoes design-for-estimation results (Zhu & Stein 2006;
+Diggle & Lophaven 2006), which recommend adding close pairs to space-filling designs.
+Where uncertainty maps feed decisions, practitioners should reserve a few samples for close
+pairs or use a nugget prior; plug-in coverage of 0.79–0.86 should not be read as 0.95.
+
+**Map quality and trial precision.** Trial efficiency is driven by the broad fertility
+structure the map captures, so all well-spread kriging maps gave similar RE; on the
+gradient field even the weakest maps beat geometric blocking, but on the patchy fields poor
+maps fell to, or below, the geometric-blocking level. The gap to the
+oracle (≈ 1.8 RE units on patchy fields) suggests that further sampling remains worthwhile
+when the planned trial is large.
+
+**Limitations.** Results are for one field size (200 plots), one lab-noise level, a fixed
+Matérn-3/2 working model for kriging (misspecified for the exponential hotspot and Matérn-5/2
+anisotropic fields), isotropic kriging on an anisotropic field, a single pilot size ($B_0=10$),
+and a trial model in which fertility acts linearly on yield. Tree ensembles were not tuned per
+scenario. Real fields add sampling logistics (travel, turnaround between rounds) that favour
+static designs further. The framework makes each of these extensions a configuration change.
+
+**Conclusion.** On fields of this size, a systematic or maximin design analysed by kriging
+captures nearly all of the map accuracy and trial-design benefit that active learning offers.
+IMSE- or MI-based active learning is worth considering only at very small budgets (about 10%
+of plots), and maximum-variance sampling should be avoided.
 
 ## 5. Software and reproducibility
 

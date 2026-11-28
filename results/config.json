@@ -1,0 +1,165 @@
+{
+  "n_rows": 20,
+  "n_cols": 10,
+  "scenarios": [
+    "linear_gradient",
+    "hotspot",
+    "anisotropic_matern"
+  ],
+  "budgets": [
+    20,
+    35,
+    50
+  ],
+  "methods": [
+    {
+      "name": "SRS+OK",
+      "kind": "static",
+      "strategy": "srs",
+      "surrogate": "ok",
+      "batch_size": 1,
+      "surrogate_kwargs": []
+    },
+    {
+      "name": "Systematic+OK",
+      "kind": "static",
+      "strategy": "systematic",
+      "surrogate": "ok",
+      "batch_size": 1,
+      "surrogate_kwargs": []
+    },
+    {
+      "name": "Stratified+OK",
+      "kind": "static",
+      "strategy": "stratified",
+      "surrogate": "ok",
+      "batch_size": 1,
+      "surrogate_kwargs": []
+    },
+    {
+      "name": "Maximin+OK",
+      "kind": "static",
+      "strategy": "maximin",
+      "surrogate": "ok",
+      "batch_size": 1,
+      "surrogate_kwargs": []
+    },
+    {
+      "name": "LHS+OK",
+      "kind": "static",
+      "strategy": "lhs",
+      "surrogate": "ok",
+      "batch_size": 1,
+      "surrogate_kwargs": []
+    },
+    {
+      "name": "Maximin+UK",
+      "kind": "static",
+      "strategy": "maximin",
+      "surrogate": "uk",
+      "batch_size": 1,
+      "surrogate_kwargs": []
+    },
+    {
+      "name": "Maximin+PSpline",
+      "kind": "static",
+      "strategy": "maximin",
+      "surrogate": "pspline",
+      "batch_size": 1,
+      "surrogate_kwargs": []
+    },
+    {
+      "name": "Maximin+RF",
+      "kind": "static",
+      "strategy": "maximin",
+      "surrogate": "rf",
+      "batch_size": 1,
+      "surrogate_kwargs": []
+    },
+    {
+      "name": "Maximin+GBM",
+      "kind": "static",
+      "strategy": "maximin",
+      "surrogate": "gbm",
+      "batch_size": 1,
+      "surrogate_kwargs": []
+    },
+    {
+      "name": "AL-Var+OK",
+      "kind": "active",
+      "strategy": "variance",
+      "surrogate": "ok",
+      "batch_size": 1,
+      "surrogate_kwargs": []
+    },
+    {
+      "name": "AL-IMSE+OK",
+      "kind": "active",
+      "strategy": "imse",
+      "surrogate": "ok",
+      "batch_size": 1,
+      "surrogate_kwargs": []
+    },
+    {
+      "name": "AL-MI+OK",
+      "kind": "active",
+      "strategy": "mi",
+      "surrogate": "ok",
+      "batch_size": 1,
+      "surrogate_kwargs": []
+    },
+    {
+      "name": "AL-Hybrid+OK",
+      "kind": "active",
+      "strategy": "hybrid",
+      "surrogate": "ok",
+      "batch_size": 1,
+      "surrogate_kwargs": []
+    },
+    {
+      "name": "AL-IMSE+OK(q=5)",
+      "kind": "active",
+      "strategy": "imse",
+      "surrogate": "ok",
+      "batch_size": 5,
+      "surrogate_kwargs": []
+    },
+    {
+      "name": "AL-IMSE+PSpline",
+      "kind": "active",
+      "strategy": "imse",
+      "surrogate": "pspline",
+      "batch_size": 1,
+      "surrogate_kwargs": []
+    },
+    {
+      "name": "AL-QBC+RF(q=5)",
+      "kind": "active",
+      "strategy": "qbc",
+      "surrogate": "rf",
+      "batch_size": 5,
+      "surrogate_kwargs": []
+    },
+    {
+      "name": "AL-QBC+GBM(q=5)",
+      "kind": "active",
+      "strategy": "qbc",
+      "surrogate": "gbm",
+      "batch_size": 5,
+      "surrogate_kwargs": []
+    }
+  ],
+  "n_reps": 200,
+  "pilot_size": 10,
+  "pilot_design": "maximin",
+  "sigma_lab": 0.5,
+  "seed": 20260101,
+  "trial": {
+    "n_treatments": 4,
+    "gamma": 1.0,
+    "sigma_e": null,
+    "treatment_effect": 0.5,
+    "n_randomisations": 20
+  },
+  "evaluate_downstream": true
+}

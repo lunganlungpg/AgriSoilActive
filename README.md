@@ -45,7 +45,7 @@ import numpy as np
 from agrisoilactive import ActiveLearner, FieldGrid, make_scenario
 from agrisoilactive.metrics import field_metrics
 
-grid = FieldGrid(20, 10)                                                    # 200 plots
+grid = FieldGrid(20, 10)  # 200 plots
 field = make_scenario("hotspot", grid).simulate(np.random.default_rng(1))  # true map + lab noise
 res = ActiveLearner("ok", "imse", budget=30, pilot_size=10).run(field, np.random.default_rng(2))
 print(field_metrics(field.Z, res.checkpoints[30].mean, res.checkpoints[30].sd))
@@ -93,13 +93,48 @@ Interactive pages (download and open in a browser):
 [`reports/benchmark_report.html`](reports/benchmark_report.html) ·
 [`reports/demo_report.html`](reports/demo_report.html)
 
-<!-- RESULTS-README -->
+## Key results (M = 200 simulated fields per scenario)
+
+Field of 20 × 10 plots, budgets B = 20, 35 and 50, three field types, 17 strategy/model
+combinations, common random numbers. Differences are CRN-paired versus *Maximin + ordinary
+kriging* and are given as mean (Monte Carlo SE). Full tables: [`reports/tables/tables.md`](reports/tables/tables.md).
+
+1. **Active learning helps only when the budget is very small.** At B = 20, IMSE active
+   learning with kriging lowered RMSE by 0.068 (0.017) on the hotspot field (−6.5%) and by
+   0.031 (0.011) on the anisotropic field. By B = 50 every kriging-based active rule
+   was within ±0.013 of Maximin, i.e. the advantage disappears.
+2. **A good space-filling design is a strong baseline.** At B = 50, systematic and maximin
+   designs matched every active rule (all paired differences within ±0.013); at B = 35 only the
+   anisotropic field still showed a small IMSE advantage (−0.015 (0.007)). Simple random
+   sampling was clearly worse (+0.046 to +0.088 RMSE at B = 50).
+3. **Pure max-variance sampling is the weakest kriging rule.** It drifts to the field edges and
+   was worse than IMSE on the hotspot (+0.039 (0.016) at B = 20) and gradient fields.
+4. **The model matters more than the sampling rule.** At B = 50, random forest / boosting with
+   query-by-committee had 13–42% higher RMSE than kriging; universal kriging reduced RMSE on the
+   gradient field by 0.028 (0.006).
+5. **Kriging intervals are over-confident**: 95% intervals covered only 79–86% of plots for
+   maximin, systematic and active designs at B = 50. In 25% (random) to 43–47% (maximin, systematic, active) of fits REML put the
+   nugget at zero; those fits covered just 67–76%, versus 83–89% for the others. Designs without
+   close pairs of samples cannot estimate the nugget.
+6. **A good map makes field trials much more precise.** Blocking a 4-treatment trial on a
+   B = 50 maximin, systematic or active-learning kriging map gave a relative efficiency of
+   2.9–4.2 versus a completely randomised design (geometric blocks: 2.2–3.6; perfect map: 4.9–5.0), recovering
+   about half of the attainable gain on the patchy fields and ~78% on the gradient field.
+7. **Cost:** active kriging took ~1.3 s per field (≈0.03 s per step) versus 0.03–0.2 s for
+   static designs. No fit failed; 0.2% of kriging and 3.2% of P-spline step fits ended without
+   optimiser convergence and are reported, not dropped.
+
+**Practical message:** for fields of this size, a well-spread (systematic or maximin) sample
+with kriging gets you essentially all of what active learning offers, except at very tight budgets
+(≈ 10% of plots), where IMSE active learning is worth the extra rounds of laboratory turnaround.
+Add a few closely spaced sample pairs if you need honest uncertainty.
+
 
 ## Reproduce everything
 
 ```bash
 pip install -e ".[dev]"
-pytest                                                  # ~300 tests, ~2 min
+pytest                                                  # ~240 tests, ~2 min
 ruff check . && mypy                                    # lint + types
 python scripts/run_benchmark.py --reps 200 --n-jobs 4   # main study
 python scripts/make_figures.py                          # figures, tables, HTML

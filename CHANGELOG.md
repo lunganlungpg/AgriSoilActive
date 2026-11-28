@@ -32,3 +32,7 @@ project uses [Semantic Versioning](https://semver.org/).
   `agrisoilactive` command.
 - R companion script (`R/agrisoilactive_figures.R`), runnable examples, tutorial,
   manuscript draft, CI for Python 3.10–3.13.
+
+### Results
+- Main benchmark (M = 200 per scenario; 30,600 evaluations; 43 min on 4 cores) with raw
+  results, summary, figures (Python and R), tables and HTML reports in `results/` and `reports/`.

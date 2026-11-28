@@ -19,8 +19,10 @@ result = ActiveLearner("ok", "mi", budget=35, pilot_size=10, record_history=True
 page = write_report(
     "active_learning_animation.html",
     "Active learning on an anisotropic field",
-    [("Step through the samples", animate_active_learning(field, result)),
-     ("The true field in 3-D", field_surface(field))],
+    [
+        ("Step through the samples", animate_active_learning(field, result)),
+        ("The true field in 3-D", field_surface(field)),
+    ],
     subtitle="mutual-information acquisition, ordinary kriging, 35 samples",
     offline=True,  # embed plotly.js so the page works without internet
 )
