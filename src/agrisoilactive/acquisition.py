@@ -17,6 +17,7 @@ from dataclasses import dataclass
 from typing import Any
 
 import numpy as np
+from numpy.typing import NDArray
 
 from .field import FieldGrid, FloatArray, IntArray, pairwise_distance
 from .surrogates import Surrogate
@@ -75,7 +76,7 @@ def _penalised_topq(
     """Greedy top-q with local penalisation (exclusion radius); relax if exhausted."""
     S = grid.coords
     chosen: list[int] = []
-    alive = np.ones(len(cand), dtype=bool)
+    alive: NDArray[np.bool_] = np.ones(len(cand), dtype=bool)
     for _ in range(q):
         if not alive.any():  # radius too large: drop exclusion but keep uniqueness
             alive = ~np.isin(cand, chosen)

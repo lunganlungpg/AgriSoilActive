@@ -184,7 +184,7 @@ class ActiveLearner:
             next_cp = min(c for c in self.checkpoints if c > n)
             q = min(self.batch_size, self.budget - n, next_cp - n)
             t1 = time.perf_counter()
-            scores = np.full(grid.n, np.nan)
+            scores: FloatArray = np.full(grid.n, np.nan)
             fallback = failed
             if not failed:
                 try:

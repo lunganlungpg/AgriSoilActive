@@ -22,7 +22,7 @@ from __future__ import annotations
 from collections.abc import Iterable, Mapping, Sequence
 from contextlib import contextmanager
 from pathlib import Path
-from typing import Any
+from typing import Any, cast
 
 import matplotlib as mpl
 import matplotlib.pyplot as plt
@@ -206,7 +206,7 @@ def plot_field(
     for sp in ax.spines.values():
         sp.set_visible(False)
     cb = plt.colorbar(im, ax=ax, fraction=0.06, pad=0.03)
-    cb.outline.set_visible(False)
+    cast(Any, cb.outline).set_visible(False)
     cb.ax.tick_params(labelsize=7, colors=INK2)
     if cbar_label:
         cb.set_label(cbar_label, color=INK2)

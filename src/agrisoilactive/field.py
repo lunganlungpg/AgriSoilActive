@@ -326,6 +326,7 @@ class CovarianceModel:
 
     def _local(self, S: FloatArray, grid: FieldGrid | None) -> tuple[FloatArray, FloatArray]:
         """Local standard deviation and range at each location."""
+        xt: FloatArray
         if grid is None:
             xt = np.full(len(S), 0.5)
         else:
