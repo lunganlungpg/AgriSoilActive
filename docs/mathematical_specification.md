@@ -255,7 +255,7 @@ covariance-capable surrogate the posterior is conditioned exactly after each
 pick (variance does not depend on the unseen $y$):
 $C \leftarrow C - C_{\cdot c}C_{c\cdot}/(C_{cc}+\tau^2)$. For QBC (and
 ALM without covariance), each pick excludes candidates within the
-minimum separation $r_{\min}$ = (field diagonal)$/\sqrt{2B}$ of the batch
+minimum separation $r_{\min}$ = (field diagonal)$/\sqrt{2(n_t+q)}$ of the batch ($n_t$ = current sample size)
 (local penalisation); if no candidate remains the exclusion is dropped.
 
 **Constraints (tested).** $\mathcal D$ never contains duplicates; the loop
