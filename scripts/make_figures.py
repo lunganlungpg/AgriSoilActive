@@ -45,6 +45,22 @@ def main(argv: list[str] | None = None) -> int:
         elif f.suffix == ".html":
             shutil.move(str(f), args.out / f.name)
     shutil.rmtree(tmp)
+    # Follow-up experiment (close pairs), if it has been run.
+    fu = args.results / "followup_pairs" / "summary.csv"
+    if fu.exists():
+        from agrisoilactive import plotting as P
+
+        fs = pd.read_csv(fu)
+        order = ["Maximin+OK", "MaximinPairs10+OK", "MaximinPairs20+OK",
+                 "MaximinPairs30+OK", "SRS+OK"]  # fmt: skip
+        for met, name, lab in (
+            ("coverage95", "fig9_pairs_coverage", "95% PI coverage (target 0.95)"),
+            ("rmse", "fig10_pairs_rmse", "RMSE (lower is better)"),
+        ):
+            fig = P.plot_learning_curves(fs, met, order, lab)
+            P.save_figure(fig, args.out / "figures" / name)
+            written.append(args.out / "figures" / f"{name}.png")
+
     raw = pd.read_csv(args.results / "raw_results.csv.gz")
     tab = args.out / "tables"
 

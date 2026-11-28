@@ -124,6 +124,14 @@ kriging* and are given as mean (Monte Carlo SE). Full tables: [`reports/tables/t
    static designs. No fit failed; 0.2% of kriging and 3.2% of P-spline step fits ended without
    optimiser convergence and are reported, not dropped.
 
+8. **Follow-up: close sample pairs partly fix the over-confidence** (`scripts/run_followup_pairs.py`,
+   M = 200). Spending 20% of a maximin budget on samples next to existing ones raised coverage by
+   4–7 percentage points on the hotspot and anisotropic fields at every budget (paired MCSE ≈ 0.01)
+   and cut boundary-nugget fits at B = 50 from 26% to 9% (anisotropic) and 53% to 21% (hotspot).
+   The price was up to 0.045 RMSE (4–6%) on the hotspot field, and coverage still peaked at ≈0.90.
+   On the gradient field pairs did nothing: there the shortfall is not a nugget problem.
+   ![Coverage with close pairs](reports/figures/fig9_pairs_coverage.png)
+
 **Practical message:** for fields of this size, a well-spread (systematic or maximin) sample
 with kriging gets you essentially all of what active learning offers, except at very tight budgets
 (≈ 10% of plots), where IMSE active learning is worth the extra rounds of laboratory turnaround.

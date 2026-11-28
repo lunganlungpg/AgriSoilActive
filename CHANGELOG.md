@@ -4,6 +4,17 @@ All notable changes to this project are documented here.
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the
 project uses [Semantic Versioning](https://semver.org/).
 
+## [Unreleased]
+
+### Added
+- `baselines.maximin_pairs`: maximin design with a share of close pairs for nugget estimation.
+- `MethodSpec.design_kwargs`; `scripts/run_followup_pairs.py` follow-up experiment
+  (M = 200, results in `results/followup_pairs/`, figures 9–10).
+
+### Fixed
+- mypy errors with the numpy/matplotlib stubs installed on Python 3.10; CI actions updated
+  to Node 24 versions.
+
 ## [0.1.0] — 2026-11-28
 
 ### Added

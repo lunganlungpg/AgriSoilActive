@@ -18,7 +18,9 @@ RMSE relative to a maximin design only at the smallest budget (hotspot −6.5%, 
 maximin. Max-variance sampling and tree-ensemble committees were consistently worse, and
 universal kriging helped on the gradient field. Plug-in REML kriging intervals under-covered
 (79–86% for nominal 95%), largely because space-filling and active designs, which lack close
-sample pairs, let REML collapse the nugget to zero in 43–47% of fits. Blocking a
+sample pairs, let REML collapse the nugget to zero in 43–47% of fits; a follow-up showed
+that devoting 20% of the budget to close pairs raised coverage by 4–7 points on the
+patchy fields, at an RMSE cost of up to 6%. Blocking a
 4-treatment trial on a maximin, systematic or active-learning kriging map raised relative efficiency over a completely
 randomised design to 2.9–4.2 (oracle 4.9–5.0), well above conventional geometric blocking
 (2.2–3.6). For fields of this size, a well-spread design with kriging captures nearly all of
@@ -183,7 +185,22 @@ designs were negligible (≤ 0.05; 0.15 including universal kriging on the gradi
 whereas weaker surrogates (QBC-RF/GBM) lost 0.55–0.72 RE units on the
 patchy fields — in the hotspot case falling to the level of geometric blocking.
 
-### 3.4 Computation
+### 3.4 Follow-up: close pairs (Figs. 9–10)
+
+To test the explanation in §3.2 we ran a pre-planned follow-up with the same seed,
+scenarios, budgets and $M=200$: maximin designs in which 10%, 20% or 30% of the budget is
+placed on rook neighbours of maximin points (`maximin_pairs`). Rows shared with the main
+study (SRS + OK, maximin + OK; 3,600 evaluations) were reproduced bit-for-bit. With 20%
+pairs, coverage rose on the anisotropic field by 0.061 (0.012), 0.066 (0.010) and 0.044
+(0.010) at $B=20,35,50$, and on the hotspot field by 0.036 (0.011), 0.048 (0.008) and 0.071
+(0.011); the share of boundary fits at $B=50$ fell from 26% to 9% and from 53% to 21%. On the
+linear-gradient field coverage did not change (|Δ| ≤ 0.008, MCSE ≈ 0.009) and the boundary
+share was already low (16%). The cost in accuracy was nil on the anisotropic field at
+$B\ge35$ (+0.005 (0.005) at $B=50$) but real on the hotspot field (+0.027 (0.006) to +0.045
+(0.010) RMSE; map-guided RE −0.07 to −0.14). CRPS changed by at most 0.02. Even with pairs,
+coverage peaked at about 0.90.
+
+### 3.5 Computation
 
 Active kriging required ≈ 1.3 s per replicate to $B=50$ (≈ 0.03 s per acquisition step on
 one CPU core) versus 0.03 s for random/systematic/stratified/LHS designs and 0.19 s for
@@ -207,8 +224,14 @@ vanished once the static design itself became dense enough.
 pairs, so the nugget is weakly identified and REML often sets it to zero, producing
 over-confident intervals. This echoes design-for-estimation results (Zhu & Stein 2006;
 Diggle & Lophaven 2006), which recommend adding close pairs to space-filling designs.
-Where uncertainty maps feed decisions, practitioners should reserve a few samples for close
-pairs or use a nugget prior; plug-in coverage of 0.79–0.86 should not be read as 0.95.
+Our follow-up confirms the mechanism on the two fields where it applied: devoting 20% of the
+budget to close pairs cut boundary-nugget fits by more than half and raised coverage by 4–7
+points, at a modest accuracy cost that was largest on the hotspot field. It did not help on
+the gradient field, where the shortfall comes instead from fitting a constant-mean model to
+a trended surface, and it did not reach nominal coverage anywhere, so the remaining gap
+reflects plug-in estimation of the range and sill and model misspecification. Where
+uncertainty maps feed decisions, practitioners should reserve some samples for close pairs,
+consider a trend model or a nugget prior, and not read plug-in coverage of 0.80–0.90 as 0.95.
 
 **Map quality and trial precision.** Trial efficiency is driven by the broad fertility
 structure the map captures, so all well-spread kriging maps gave similar RE; on the
