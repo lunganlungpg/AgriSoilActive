@@ -105,7 +105,8 @@ def method_family(kind: str, surrogate: str) -> str:
     """Family label used for colour/marker."""
     if kind == "static":
         return "Static design"
-    return "Active (Kriging)" if surrogate in ("ok", "uk", "uk2") else "Active (other)"
+    kriging = surrogate.split("_")[0] in ("ok", "uk", "uk2")
+    return "Active (Kriging)" if kriging else "Active (other)"
 
 
 def save_figure(fig: plt.Figure, path: str | Path, formats: Iterable[str] = ("png", "pdf")) -> None:

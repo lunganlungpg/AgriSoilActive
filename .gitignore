@@ -15,4 +15,4 @@ htmlcov/
 .Rhistory
 .RData
 .DS_Store
-results/_partial/
+results/**/_partial/

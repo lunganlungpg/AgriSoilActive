@@ -26,7 +26,8 @@ raw <- read.csv(gzfile(file.path(results_dir, "raw_results.csv.gz")))
 # Same colour rules as the Python figures: one colour per method family.
 family <- function(kind, surrogate) {
   ifelse(kind == "static", "Static design",
-         ifelse(surrogate %in% c("ok", "uk", "uk2"), "Active (Kriging)", "Active (other)"))
+         ifelse(sub("_.*", "", surrogate) %in% c("ok", "uk", "uk2"),
+                "Active (Kriging)", "Active (other)"))
 }
 family_cols <- c("Static design" = "#257de0", "Active (Kriging)" = "#f47230",
                  "Active (other)" = "#00b894")

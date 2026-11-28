@@ -115,6 +115,7 @@ mean, sd = model.predict(grid.coords, return_std=True)  # map + its uncertainty
 |---|---|---|
 | `ok` | ordinary kriging | the standard geostatistical map |
 | `uk` / `uk2` | universal kriging (linear / quadratic trend) | fields with a gradient |
+| `ok_aniso` / `uk_aniso` | kriging that also learns the direction patches are stretched in | drainage lines, tillage direction |
 | `pspline` | 2-D penalised splines | smooth surfaces |
 | `rf` | random forest + spatial features | flexible, little tuning |
 | `gbm` | gradient boosting ensemble | flexible, non-smooth patterns |

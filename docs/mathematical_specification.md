@@ -160,6 +160,17 @@ mild under-coverage at small $n$; this is measured, not hidden).
 $\operatorname{Var}=0$ at observed sites (up to the numerical jitter
 $10^{-10}$, test tolerance $10^{-6}$).
 
+**Geometric anisotropy (optional, `ok_aniso` / `uk_aniso`).** The correlation is
+evaluated on transformed coordinates $T_{\theta,r}\mathbf{s}$ of §3.2, so
+$\rho(\mathbf{s},\mathbf{s}') = \rho_0(\lVert T_{\theta,r}(\mathbf{s}-\mathbf{s}')\rVert/\ell)$
+with $\ell$ the major-axis range. $(\theta, \log r)$ are appended to the REML
+parameter vector with bounds $\theta\in[0,\pi]$, $r\in[0.1, 1]$; because the
+angle surface is multimodal, the optimiser starts from $\theta\in\{0, \pi/3, 2\pi/3\}$
+(plus warm and random starts). The boundary diagnostic `at_bound` is computed on
+$(\ell, g)$ only, as $\theta$ is periodic and $r=1$ is the isotropic model. A linear
+coordinate map leaves the constant and linear drift spaces unchanged, so the
+anisotropic predictor equals the isotropic predictor on $T_{\theta,r}\mathbf{s}$ (tested).
+
 ### 4.2 2D tensor-product P-spline
 
 Cubic B-spline bases $B_x$ ($k_x$ functions) and $B_y$ ($k_y$) on equally
@@ -338,6 +349,9 @@ and trial randomisations.
 | V14 | n_jobs=1 and n_jobs=2 give identical results | `test_benchmark.py::test_parallel_reproducible` |
 | V15 | 95% PI coverage ≈ 0.95 under a true GP (known & estimated θ) | `test_benchmark.py::test_null_calibration` |
 | V16 | Oracle RE ≥ 1 in expectation; RE with true map = oracle | `test_metrics.py::test_downstream_*` |
+| V17 | Anisotropic kriging = isotropic kriging on transformed coordinates; ratio 1 = isotropic | `test_surrogates.py::test_aniso_*` |
+| V18 | REML recovers anisotropy angle and ratio of a simulated field | `test_surrogates.py::test_aniso_kriging_recovers_direction_and_ratio` |
+| V19 | Close-pairs design: exact size, contains pairs, reduces to maximin when `pair_fraction = 0` | `test_field.py::test_maximin_pairs_contains_close_pairs` |
 
 ## References
 
