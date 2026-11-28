@@ -24,6 +24,7 @@ __all__ = [
     "get_design",
     "latin_hypercube",
     "maximin",
+    "maximin_pairs",
     "min_distance",
     "simple_random",
     "stratified",
@@ -255,17 +256,64 @@ def latin_hypercube(
     return np.sort(_snap_unique(grid, pts, avail, rng))
 
 
+def maximin_pairs(
+    grid: FieldGrid,
+    n: int,
+    rng: np.random.Generator,
+    exclude: IntArray | None = None,
+    pair_fraction: float = 0.2,
+) -> IntArray:
+    """Maximin design in which a share of the budget is spent on *close pairs*.
+
+    ``n_pairs = round(pair_fraction * n)`` plots are placed directly next to
+    (rook neighbour of) randomly chosen maximin points; the remaining
+    ``n - n_pairs`` plots form the maximin core. Close pairs make the nugget
+    (lab error + micro-scale variation) estimable, which space-filling designs
+    alone cannot do (Diggle & Lophaven 2006; Zhu & Stein 2006).
+    """
+    if not 0 <= pair_fraction < 1:
+        raise ValueError("pair_fraction must lie in [0, 1)")
+    avail = _available(grid, exclude)
+    _check(grid, n, avail)
+    n_pairs = min(round(pair_fraction * n), n // 2)
+    core = maximin(grid, n - n_pairs, rng, exclude=exclude)
+    free = np.zeros(grid.n, dtype=bool)
+    free[avail] = True
+    free[core] = False
+    chosen = list(core.tolist())
+    for anchor in rng.permutation(core):
+        if len(chosen) == n:
+            break
+        r, c = int(grid.rows[anchor]), int(grid.cols[anchor])
+        nbrs = [
+            grid.index(r + dr, c + dc)
+            for dr, dc in ((0, 1), (0, -1), (1, 0), (-1, 0))
+            if 0 <= r + dr < grid.n_rows and 0 <= c + dc < grid.n_cols
+        ]
+        nbrs = [u for u in nbrs if free[u]]
+        if nbrs:
+            u = int(rng.choice(nbrs))
+            chosen.append(u)
+            free[u] = False
+    if len(chosen) < n:  # no free neighbour left: fill with random free plots
+        pool = np.flatnonzero(free)
+        extra = rng.choice(pool, size=n - len(chosen), replace=False)
+        chosen.extend(int(u) for u in extra)
+    return np.sort(np.asarray(chosen, dtype=np.int64))
+
+
 DESIGNS: dict[str, Design] = {
     "srs": simple_random,
     "systematic": systematic,
     "stratified": stratified,
     "maximin": maximin,
     "lhs": latin_hypercube,
+    "maximin_pairs": maximin_pairs,
 }
 
 
 def get_design(name: str) -> Design:
-    """Look up a design by name (``srs``, ``systematic``, ``stratified``, ``maximin``, ``lhs``)."""
+    """Look up a design by name; see :data:`DESIGNS` for the available names."""
     try:
         return DESIGNS[name]
     except KeyError as exc:

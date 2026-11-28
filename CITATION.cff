@@ -1,0 +1,10 @@
+cff-version: 1.2.0
+message: "If you use this software, please cite it as below."
+title: "AgriSoilActive: active-learning soil sampling and spatial fertility reconstruction"
+authors:
+  - name: "lunganlungpg"
+version: 0.2.0
+date-released: 2026-11-28
+license: MIT
+repository-code: "https://github.com/lunganlungpg/AgriSoilActive"
+keywords: [soil sampling, active learning, kriging, precision agriculture, experimental design]

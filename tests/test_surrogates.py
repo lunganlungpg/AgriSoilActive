@@ -206,3 +206,41 @@ def test_pspline_fixed_lambda_and_smoothing() -> None:
     assert smooth.fit_info.params["edf"] == pytest.approx(4.0, abs=0.3)
     with pytest.raises(ValueError):
         PSpline2D().fit(S[:3], y[:3])
+
+
+# ------------------------------------------------------------------ anisotropy
+def test_aniso_kriging_equals_isotropic_on_transformed_coords() -> None:
+    from agrisoilactive.field import anisotropic_transform
+
+    _, _, S, y = _data(30, seed=3)
+    par = {"range": 6.0, "sill": 1.5, "nugget": 0.1, "angle": 30.0, "ratio": 0.4}
+    a = Kriging(anisotropy=True, nugget=0.1, params=par).fit(S, y)
+    T, Tg = anisotropic_transform(S, 30.0, 0.4), anisotropic_transform(GRID.coords, 30.0, 0.4)
+    b = Kriging(nugget=0.1, params=par).fit(T, y)
+    ma, sa = a.predict(GRID.coords, return_std=True)
+    mb, sb = b.predict(Tg, return_std=True)
+    # the constant-mean drift is invariant to the linear transform -> identical predictor
+    assert np.allclose(ma, mb, atol=1e-8) and np.allclose(sa, sb, atol=1e-8)
+    assert np.allclose(a.posterior_cov(GRID.coords[:9]), b.posterior_cov(Tg[:9]), atol=1e-8)
+
+
+def test_aniso_ratio_one_is_isotropic() -> None:
+    _, _, S, y = _data(25, seed=1)
+    par = {"range": 4.0, "sill": 2.0, "nugget": 0.1, "angle": 70.0, "ratio": 1.0}
+    a = Kriging(anisotropy=True, nugget=0.1, params=par).fit(S, y)
+    b = Kriging(nugget=0.1, params=par).fit(S, y)
+    assert np.allclose(a.predict(GRID.coords), b.predict(GRID.coords), atol=1e-10)
+
+
+def test_aniso_kriging_recovers_direction_and_ratio() -> None:
+    scen = make_scenario("anisotropic_matern", GRID)  # truth: 30 degrees, ratio 0.3
+    angles, ratios = [], []
+    for r in range(4):
+        real = scen.simulate(np.random.default_rng(r))
+        idx = np.random.default_rng(100 + r).choice(GRID.n, 150, replace=False)
+        m = make_surrogate("ok_aniso", random_state=r).fit(GRID.coords[idx], real.observe(idx))
+        angles.append(m.params["anisotropy_angle"])
+        ratios.append(m.params["anisotropy_ratio"])
+        assert m.name == "OK-aniso" and m.fit_info.n_starts >= 3
+    assert 15.0 < np.mean(angles) < 45.0
+    assert 0.15 < np.mean(ratios) < 0.5

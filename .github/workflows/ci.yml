@@ -1,0 +1,57 @@
+name: CI
+
+on:
+  push:
+    branches: ["**"]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    name: Python ${{ matrix.python-version }}
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        python-version: ["3.10", "3.11", "3.12", "3.13"]
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with:
+          python-version: ${{ matrix.python-version }}
+          cache: pip
+      - name: Install
+        run: |
+          python -m pip install --upgrade pip
+          pip install -e ".[dev]"
+      - name: Lint (ruff)
+        run: |
+          ruff check .
+          ruff format --check .
+      - name: Type check (mypy)
+        run: mypy
+      - name: Tests (pytest)
+        run: pytest --cov=agrisoilactive --cov-report=term-missing
+      - name: Doctests
+        run: pytest --doctest-modules src/agrisoilactive -q
+
+  r-companion:
+    name: R companion script
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+          cache: pip
+      - run: pip install -e .
+      - uses: r-lib/actions/setup-r@v2
+      - name: Install ggplot2
+        run: Rscript -e 'install.packages("ggplot2", repos = "https://cloud.r-project.org")'
+      - name: Quick benchmark + R figures
+        run: |
+          python scripts/run_benchmark.py --quick --out quick_results --n-jobs 2
+          Rscript R/agrisoilactive_figures.R quick_results quick_figures_R
+          ls quick_figures_R

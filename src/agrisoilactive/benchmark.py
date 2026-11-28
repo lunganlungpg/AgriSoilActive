@@ -65,6 +65,7 @@ class MethodSpec:
     surrogate: str
     batch_size: int = 1
     surrogate_kwargs: tuple[tuple[str, Any], ...] = ()
+    design_kwargs: tuple[tuple[str, Any], ...] = ()
 
     def __post_init__(self) -> None:
         if self.kind not in ("static", "active"):
@@ -194,7 +195,7 @@ def _run_replicate(cfg: BenchmarkConfig, scenario: str, rep: int) -> list[dict[s
             for B in cfg.budgets:
                 rng = stream(cfg.seed, rep, scenario, spec.name, B)
                 t0 = time.perf_counter()
-                idx = get_design(spec.strategy)(grid, B, rng)
+                idx = get_design(spec.strategy)(grid, B, rng, **dict(spec.design_kwargs))
                 sur = make_surrogate(
                     spec.surrogate, _domain(grid), int(rng.integers(2**31 - 1)), **kw
                 )

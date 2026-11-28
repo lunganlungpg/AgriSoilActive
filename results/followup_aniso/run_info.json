@@ -1,0 +1,6 @@
+{
+  "study": "aniso",
+  "n_reps": 200,
+  "wall_seconds": 1079.9,
+  "reproducibility": "3600 shared rows compared with the main study, 0 differ"
+}

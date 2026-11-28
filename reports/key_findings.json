@@ -1,0 +1,9 @@
+{
+  "n_reps": 200,
+  "wall_seconds": 2588.1,
+  "total_rows": 30600,
+  "final_fit_failures": 0,
+  "nonconverged_final_fits": 135,
+  "nonconverged_step_fits": 2115,
+  "fallback_steps": 0
+}

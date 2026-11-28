@@ -1,0 +1,74 @@
+{
+  "n_rows": 40,
+  "n_cols": 20,
+  "scenarios": [
+    "linear_gradient",
+    "hotspot",
+    "anisotropic_matern"
+  ],
+  "budgets": [
+    80,
+    140,
+    200
+  ],
+  "methods": [
+    {
+      "name": "SRS+OK",
+      "kind": "static",
+      "strategy": "srs",
+      "surrogate": "ok",
+      "batch_size": 1,
+      "surrogate_kwargs": [],
+      "design_kwargs": []
+    },
+    {
+      "name": "Systematic+OK",
+      "kind": "static",
+      "strategy": "systematic",
+      "surrogate": "ok",
+      "batch_size": 1,
+      "surrogate_kwargs": [],
+      "design_kwargs": []
+    },
+    {
+      "name": "Maximin+OK",
+      "kind": "static",
+      "strategy": "maximin",
+      "surrogate": "ok",
+      "batch_size": 1,
+      "surrogate_kwargs": [],
+      "design_kwargs": []
+    },
+    {
+      "name": "AL-IMSE+OK(q=5)",
+      "kind": "active",
+      "strategy": "imse",
+      "surrogate": "ok",
+      "batch_size": 5,
+      "surrogate_kwargs": [],
+      "design_kwargs": []
+    },
+    {
+      "name": "AL-MI+OK(q=5)",
+      "kind": "active",
+      "strategy": "mi",
+      "surrogate": "ok",
+      "batch_size": 5,
+      "surrogate_kwargs": [],
+      "design_kwargs": []
+    }
+  ],
+  "n_reps": 200,
+  "pilot_size": 40,
+  "pilot_design": "maximin",
+  "sigma_lab": 0.5,
+  "seed": 20260101,
+  "trial": {
+    "n_treatments": 4,
+    "gamma": 1.0,
+    "sigma_e": null,
+    "treatment_effect": 0.5,
+    "n_randomisations": 10
+  },
+  "evaluate_downstream": true
+}

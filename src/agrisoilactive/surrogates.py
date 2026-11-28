@@ -31,7 +31,7 @@ from scipy.linalg import cho_solve, cholesky, solve_triangular
 from scipy.optimize import minimize
 from sklearn.ensemble import GradientBoostingRegressor, RandomForestRegressor
 
-from .field import FloatArray, correlation, pairwise_distance
+from .field import FloatArray, anisotropic_transform, correlation, pairwise_distance
 
 __all__ = [
     "SURROGATES",
@@ -155,9 +155,15 @@ class Kriging(Surrogate):
         ``"fit"`` to estimate the nugget, or a fixed non-negative value
         (``0.0`` gives an exact interpolator).
     params:
-        Fixed hyper-parameters ``{"range", "sill", "nugget"}``; skips estimation.
+        Fixed hyper-parameters ``{"range", "sill", "nugget"}`` (plus ``"angle"`` in
+        degrees and ``"ratio"`` when ``anisotropy=True``); skips estimation.
     n_restarts:
         Random multi-starts in addition to the default and warm starts.
+    anisotropy:
+        Estimate geometric anisotropy: the major-axis angle (degrees, [0, 180)) and the
+        minor/major range ratio (0.1-1) are added to the REML parameters, using the
+        same coordinate transform as the simulator (spec §3.2). ``range`` is then the
+        major-axis range.
     """
 
     exact_covariance = True
@@ -173,6 +179,7 @@ class Kriging(Surrogate):
         n_restarts: int = 2,
         random_state: int | None = None,
         warm_start: bool = True,
+        anisotropy: bool = False,
     ) -> None:
         super().__init__()
         if method not in ("reml", "ml"):
@@ -184,11 +191,32 @@ class Kriging(Surrogate):
         self.warm_start = warm_start
         self._rng = np.random.default_rng(random_state)
         self._last_theta: FloatArray | None = None
-        self.name = {"constant": "OK", "linear": "UK", "quadratic": "UK2"}.get(drift, "kriging")
+        self.anisotropy = anisotropy
+        self._aniso: tuple[float, float] = (0.0, 1.0)  # (angle in degrees, ratio)
+        self._n_core = 1
+        base = {"constant": "OK", "linear": "UK", "quadratic": "UK2"}.get(drift, "kriging")
+        self.name = base + ("-aniso" if anisotropy else "")
 
     # -- likelihood ---------------------------------------------------------
-    def _corr(self, A: FloatArray, B: FloatArray | None, ell: float) -> FloatArray:
+    def _corr(
+        self,
+        A: FloatArray,
+        B: FloatArray | None,
+        ell: float,
+        aniso: tuple[float, float] | None = None,
+    ) -> FloatArray:
+        angle, ratio = self._aniso if aniso is None else aniso
+        if ratio < 1.0:
+            A = anisotropic_transform(A, angle, ratio)
+            B = None if B is None else anisotropic_transform(B, angle, ratio)
         return correlation(pairwise_distance(A, B) / ell, self.kernel, self.nu)
+
+    def _theta_aniso(self, theta: FloatArray) -> tuple[float, float]:
+        """(angle in degrees, ratio) encoded in ``theta`` (isotropic if not estimated)."""
+        if not self.anisotropy:
+            return (0.0, 1.0)
+        c = self._n_core
+        return (float(np.rad2deg(theta[c])), float(np.exp(theta[c + 1])))
 
     def _min_g(self) -> float:
         return 1e-6 if self.kernel == "gaussian" else JITTER
@@ -198,9 +226,9 @@ class Kriging(Surrogate):
         n, p = self._n, self._F.shape[1]
         try:
             ell = float(np.exp(theta[0]))
-            R = self._corr(self._S, None, ell)
+            R = self._corr(self._S, None, ell, self._theta_aniso(theta))
             if self._mode == "profile":
-                g = float(np.exp(theta[1])) if len(theta) > 1 else self._g_fixed
+                g = float(np.exp(theta[1])) if self._n_core > 1 else self._g_fixed
                 V = R + (g + self._min_g()) * np.eye(n)
                 Lc = cholesky(V, lower=True)
                 Vy = cho_solve((Lc, True), self._y)
@@ -256,8 +284,14 @@ class Kriging(Surrogate):
         else:
             self._mode, self._tau2_fixed = "fixed", float(self.nugget) / self._ysd**2
 
+        self._n_core = 1 if (self._mode == "profile" and self.nugget != "fit") else 2
         if self.fixed_params is not None:
             ell = float(self.fixed_params["range"])
+            if self.anisotropy:
+                self._aniso = (
+                    float(self.fixed_params.get("angle", 0.0)),
+                    float(self.fixed_params.get("ratio", 1.0)),
+                )
             s2 = float(self.fixed_params["sill"]) / self._ysd**2
             tau2 = float(self.fixed_params.get("nugget", 0.0)) / self._ysd**2
             info.message = "fixed hyper-parameters"
@@ -271,7 +305,15 @@ class Kriging(Surrogate):
             elif self._mode == "fixed":
                 bounds.append((np.log(1e-4), np.log(1e2)))
                 start.append(0.0)
-            starts = [np.array(start)]
+            n_core = len(start)
+            if self.anisotropy:
+                bounds += [(0.0, np.pi), (np.log(0.1), 0.0)]
+                starts = [
+                    np.array([*start, a, np.log(0.5)]) for a in (0.0, np.pi / 3, 2 * np.pi / 3)
+                ]
+                start = list(starts[0])
+            else:
+                starts = [np.array(start)]
             if (
                 self.warm_start
                 and self._last_theta is not None
@@ -303,11 +345,18 @@ class Kriging(Surrogate):
                 info.converged = bool(best.success)
                 info.objective = float(best.fun)
                 info.message = str(best.message) if not best.success else "ok"
+                # boundary diagnostics for range / nugget only (angle is periodic and
+                # ratio = 1 simply means "isotropic"), so it stays comparable with OK
                 info.at_bound = bool(
-                    any(abs(t - b) < 1e-6 for t, bd in zip(theta, bounds, strict=True) for b in bd)
+                    any(
+                        abs(t - b) < 1e-6
+                        for t, bd in zip(theta[:n_core], bounds[:n_core], strict=True)
+                        for b in bd
+                    )
                 )
             self._last_theta = np.asarray(theta, dtype=float)
             ell = float(np.exp(theta[0]))
+            self._aniso = self._theta_aniso(np.asarray(theta, dtype=float))
             if self._mode == "profile":
                 g = float(np.exp(theta[1])) if self.nugget == "fit" else self._g_fixed
                 V = self._corr(S, None, ell) + (g + self._min_g()) * np.eye(self._n)
@@ -332,6 +381,9 @@ class Kriging(Surrogate):
             "sill": s2 * self._ysd**2,
             "nugget": tau2 * self._ysd**2,
         }
+        if self.anisotropy:
+            info.params["anisotropy_angle"] = self._aniso[0] % 180.0
+            info.params["anisotropy_ratio"] = self._aniso[1]
         info.runtime = time.perf_counter() - t0
         self.fit_info = info
         self._fitted = True
@@ -724,7 +776,7 @@ class GradientBoostingSurrogate(_TreeEnsemble):
 
 
 # ---------------------------------------------------------------------------
-SURROGATES = ("ok", "uk", "uk2", "pspline", "rf", "gbm", "gbm_quantile")
+SURROGATES = ("ok", "uk", "uk2", "ok_aniso", "uk_aniso", "pspline", "rf", "gbm", "gbm_quantile")
 
 
 def make_surrogate(
@@ -733,7 +785,8 @@ def make_surrogate(
     """Construct a surrogate by short name.
 
     ``ok`` ordinary kriging, ``uk``/``uk2`` universal kriging (linear/quadratic
-    drift), ``pspline``, ``rf``, ``gbm``, ``gbm_quantile``.
+    drift), ``ok_aniso``/``uk_aniso`` kriging with estimated geometric anisotropy,
+    ``pspline``, ``rf``, ``gbm``, ``gbm_quantile``.
     """
     if name == "ok":
         return Kriging(drift="constant", random_state=random_state, **kwargs)
@@ -741,6 +794,10 @@ def make_surrogate(
         return Kriging(drift="linear", random_state=random_state, **kwargs)
     if name == "uk2":
         return Kriging(drift="quadratic", random_state=random_state, **kwargs)
+    if name == "ok_aniso":
+        return Kriging(drift="constant", anisotropy=True, random_state=random_state, **kwargs)
+    if name == "uk_aniso":
+        return Kriging(drift="linear", anisotropy=True, random_state=random_state, **kwargs)
     if name == "pspline":
         return PSpline2D(domain=domain, **kwargs)
     if name == "rf":

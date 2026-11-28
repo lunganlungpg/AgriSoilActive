@@ -1,0 +1,65 @@
+{
+  "n_rows": 20,
+  "n_cols": 10,
+  "scenarios": [
+    "linear_gradient",
+    "hotspot",
+    "anisotropic_matern"
+  ],
+  "budgets": [
+    20,
+    35,
+    50
+  ],
+  "methods": [
+    {
+      "name": "Maximin+OK",
+      "kind": "static",
+      "strategy": "maximin",
+      "surrogate": "ok",
+      "batch_size": 1,
+      "surrogate_kwargs": [],
+      "design_kwargs": []
+    },
+    {
+      "name": "Maximin+OK-aniso",
+      "kind": "static",
+      "strategy": "maximin",
+      "surrogate": "ok_aniso",
+      "batch_size": 1,
+      "surrogate_kwargs": [],
+      "design_kwargs": []
+    },
+    {
+      "name": "AL-IMSE+OK",
+      "kind": "active",
+      "strategy": "imse",
+      "surrogate": "ok",
+      "batch_size": 1,
+      "surrogate_kwargs": [],
+      "design_kwargs": []
+    },
+    {
+      "name": "AL-IMSE+OK-aniso",
+      "kind": "active",
+      "strategy": "imse",
+      "surrogate": "ok_aniso",
+      "batch_size": 1,
+      "surrogate_kwargs": [],
+      "design_kwargs": []
+    }
+  ],
+  "n_reps": 200,
+  "pilot_size": 10,
+  "pilot_design": "maximin",
+  "sigma_lab": 0.5,
+  "seed": 20260101,
+  "trial": {
+    "n_treatments": 4,
+    "gamma": 1.0,
+    "sigma_e": null,
+    "treatment_effect": 0.5,
+    "n_randomisations": 20
+  },
+  "evaluate_downstream": true
+}

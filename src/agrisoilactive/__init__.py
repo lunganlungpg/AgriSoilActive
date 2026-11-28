@@ -25,7 +25,7 @@ from .field import (
 )
 from .surrogates import SURROGATES, Kriging, PSpline2D, Surrogate, make_surrogate
 
-__version__ = "0.1.0"
+__version__ = "0.2.0"
 
 __all__ = [
     "ACQUISITIONS",
