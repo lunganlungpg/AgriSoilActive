@@ -132,9 +132,26 @@ kriging* and are given as mean (Monte Carlo SE). Full tables: [`reports/tables/t
    On the gradient field pairs did nothing: there the shortfall is not a nugget problem.
    ![Coverage with close pairs](reports/figures/fig9_pairs_coverage.png)
 
+9. **Follow-up: anisotropic kriging helps only where the field really is directional**
+   (`scripts/run_followup.py --study aniso`, M = 200). Estimating the direction and stretch of
+   spatial patterns (`ok_aniso`) cut RMSE on the anisotropic field by 5–11% at every budget
+   (B = 50: −0.049 (0.006)) and raised map-guided trial efficiency by 0.11–0.24. On fields
+   without a preferred direction it overfit: +0.186 (0.019) RMSE (+18%) on the hotspot field at
+   B = 20, shrinking to +0.016 at B = 50. Pairing it with IMSE active learning added nothing.
+   ![Anisotropic kriging](reports/figures/fig11_aniso_rmse.png)
+10. **Follow-up: on a 4× larger field the active-learning advantage largely disappears**
+   (`--study large`: 40 × 20 = 800 plots, same budget *fractions*, pilot 40, q = 5, M = 200). At a
+   10% budget (80 samples) IMSE beat maximin by only −0.017 (0.008) RMSE (−2%) on the hotspot field
+   and not significantly elsewhere, and a systematic grid did as well. At 17.5–25% active learning
+   was 0–2% better than maximin and equal to systematic sampling (within ±0.007). The small-budget gain on the
+   200-plot field therefore reflects a small *absolute* sample (≈ 20 points), where covariance
+   parameters are still being learned, not a small fraction of the field.
+   ![Larger field](reports/figures/fig12_large_field_rmse.png)
+
 **Practical message:** for fields of this size, a well-spread (systematic or maximin) sample
-with kriging gets you essentially all of what active learning offers, except at very tight budgets
-(≈ 10% of plots), where IMSE active learning is worth the extra rounds of laboratory turnaround.
+with kriging gets you essentially all of what active learning offers. IMSE active learning is worth
+the extra rounds of laboratory turnaround only when the total sample is very small (about 20
+samples), and anisotropic kriging only when you expect directional patterns and have ≥ 35 samples.
 Add a few closely spaced sample pairs if you need honest uncertainty.
 
 

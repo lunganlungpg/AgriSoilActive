@@ -4,9 +4,13 @@ All notable changes to this project are documented here.
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the
 project uses [Semantic Versioning](https://semver.org/).
 
-## [Unreleased]
+## [0.2.0] — 2026-11-28
 
 ### Added
+- Kriging with estimated geometric anisotropy (`Kriging(anisotropy=True)`, `ok_aniso`,
+  `uk_aniso`) with equivalence and parameter-recovery tests.
+- `scripts/run_followup.py` with the anisotropy (`--study aniso`) and larger-field
+  (`--study large`, 40 × 20 plots) follow-up studies, M = 200 each; figures 11–12.
 - `baselines.maximin_pairs`: maximin design with a share of close pairs for nugget estimation.
 - `MethodSpec.design_kwargs`; `scripts/run_followup_pairs.py` follow-up experiment
   (M = 200, results in `results/followup_pairs/`, figures 9–10).

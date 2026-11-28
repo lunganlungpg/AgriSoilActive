@@ -23,8 +23,12 @@ that devoting 20% of the budget to close pairs raised coverage by 4–7 points o
 patchy fields, at an RMSE cost of up to 6%. Blocking a
 4-treatment trial on a maximin, systematic or active-learning kriging map raised relative efficiency over a completely
 randomised design to 2.9–4.2 (oracle 4.9–5.0), well above conventional geometric blocking
-(2.2–3.6). For fields of this size, a well-spread design with kriging captures nearly all of
-the benefit of active learning except at very tight budgets.
+(2.2–3.6). Follow-ups showed that kriging with
+estimated anisotropy reduces RMSE by 5–11% on a directional field but overfits elsewhere
+(+18% at 20 samples on the hotspot field), and that on a 4× larger field with the same budget
+fractions the active-learning gain shrinks to about 2% at most, i.e. it is a small-absolute-sample effect.
+A well-spread design with kriging captures nearly all of the benefit of active learning
+except when only about 20 samples can be afforded.
 
 ## 1. Introduction
 
@@ -200,7 +204,35 @@ $B\ge35$ (+0.005 (0.005) at $B=50$) but real on the hotspot field (+0.027 (0.006
 (0.010) RMSE; map-guided RE −0.07 to −0.14). CRPS changed by at most 0.02. Even with pairs,
 coverage peaked at about 0.90.
 
-### 3.5 Computation
+### 3.5 Follow-up: anisotropic kriging (Fig. 11)
+
+Kriging with estimated geometric anisotropy (§4.1 of the specification), under a maximin
+design, lowered RMSE on the anisotropic field by 0.042 (0.014), 0.035 (0.008) and 0.049
+(0.006) at $B=20,35,50$ (−6% to −11%) and raised map-guided RE by 0.11–0.24. On the fields
+without directional structure the two extra parameters were a liability: on the hotspot
+field RMSE rose by 0.186 (0.019) at $B=20$ (+18%), 0.050 (0.012) at $B=35$ and 0.016 (0.006)
+at $B=50$; on the gradient field by 0.003–0.012. Coverage fell by 0.015–0.041 on those
+fields. Combined with IMSE active learning, anisotropic kriging improved on isotropic
+active learning only on the anisotropic field at $B\ge35$ (−0.032 (0.008), −0.042 (0.006)) and
+was no better than anisotropic kriging on a maximin design, at ≈ 3.5× the run time.
+
+### 3.6 Follow-up: a larger field (Fig. 12)
+
+To separate the effect of the budget *fraction* from that of the absolute sample size, we
+repeated the core comparison on a 40 × 20 field ($N=800$) with the same scenario
+parameters, a 5% pilot ($B_0=40$), and budgets of 10%, 17.5% and 25% ($B=80,140,200$);
+active methods used $q=5$ (shown in §3.1 to match $q=1$). At $B=80$, IMSE reduced RMSE relative
+to maximin by 0.017 (0.008) on the hotspot field (−2.2%, against −6.5% at the same fraction
+on the 200-plot field), −0.003 (0.006) on the anisotropic and −0.012 (0.008) on the gradient
+field; mutual information behaved identically. Systematic sampling matched active learning on
+the hotspot (−0.026 (0.007)) and gradient (−0.024 (0.007)) fields but was worse on the
+anisotropic field at $B=80$ (+0.033 (0.005)), where its axis-aligned lattice under-samples the
+oblique direction. At $B=140$ and $200$ active learning was 0–0.009 better than maximin
+(MCSE 0.002–0.005) and within ±0.007 of systematic sampling; SRS remained 0.036–0.100 worse
+except on the gradient field at $B=80$. Active learning improved coverage at $B=80$ by
+0.02–0.04 and left trial RE essentially unchanged (|Δ| ≤ 0.05). No fit failed.
+
+### 3.7 Computation
 
 Active kriging required ≈ 1.3 s per replicate to $B=50$ (≈ 0.03 s per acquisition step on
 one CPU core) versus 0.03 s for random/systematic/stratified/LHS designs and 0.19 s for
@@ -240,9 +272,17 @@ maps fell to, or below, the geometric-blocking level. The gap to the
 oracle (≈ 1.8 RE units on patchy fields) suggests that further sampling remains worthwhile
 when the planned trial is large.
 
-**Limitations.** Results are for one field size (200 plots), one lab-noise level, a fixed
-Matérn-3/2 working model for kriging (misspecified for the exponential hotspot and Matérn-5/2
-anisotropic fields), isotropic kriging on an anisotropic field, a single pilot size ($B_0=10$),
+**What the follow-ups add.** The larger-field study locates the advantage of active learning:
+at the same budget fraction but four times as many samples, the gain largely vanished, which is
+what one expects if adaptivity pays off mainly while the covariance parameters are still poorly
+determined. Anisotropic kriging is a model-choice question rather than a sampling one: it pays
+when the anisotropy is real and the sample is large enough to estimate it, and otherwise costs
+accuracy and calibration. A likelihood-ratio or cross-validation check of isotropy before
+adopting it is a natural safeguard.
+
+**Limitations.** Results are for two field sizes (200 and 800 plots), one lab-noise level, a
+fixed Matérn-3/2 working model for kriging (misspecified for the exponential hotspot and
+Matérn-5/2 anisotropic fields), pilots of 5% of the field,
 and a trial model in which fertility acts linearly on yield. Tree ensembles were not tuned per
 scenario. Real fields add sampling logistics (travel, turnaround between rounds) that favour
 static designs further. The framework makes each of these extensions a configuration change.

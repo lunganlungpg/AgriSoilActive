@@ -61,6 +61,21 @@ def main(argv: list[str] | None = None) -> int:
             P.save_figure(fig, args.out / "figures" / name)
             written.append(args.out / "figures" / f"{name}.png")
 
+    # Follow-ups from scripts/run_followup.py (anisotropy, larger field).
+    from agrisoilactive import plotting as P
+
+    for study, name, methods in (
+        ("aniso", "fig11_aniso_rmse",
+         ["Maximin+OK", "Maximin+OK-aniso", "AL-IMSE+OK", "AL-IMSE+OK-aniso"]),
+        ("large", "fig12_large_field_rmse",
+         ["SRS+OK", "Systematic+OK", "Maximin+OK", "AL-IMSE+OK(q=5)", "AL-MI+OK(q=5)"]),
+    ):  # fmt: skip
+        f = args.results / f"followup_{study}" / "summary.csv"
+        if f.exists():
+            fig = P.plot_learning_curves(pd.read_csv(f), "rmse", methods, "RMSE (lower is better)")
+            P.save_figure(fig, args.out / "figures" / name)
+            written.append(args.out / "figures" / f"{name}.png")
+
     raw = pd.read_csv(args.results / "raw_results.csv.gz")
     tab = args.out / "tables"
 
