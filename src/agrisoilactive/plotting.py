@@ -117,6 +117,33 @@ def save_figure(fig: plt.Figure, path: str | Path, formats: Iterable[str] = ("pn
     plt.close(fig)
 
 
+def _top_legend(fig: plt.Figure, ncol: int = 4, title: str | None = None) -> None:
+    """One de-duplicated figure legend above the panels (never overlapping axes)."""
+    for leg in list(fig.legends):
+        leg.remove()
+    uniq: dict[str, Any] = {}
+    for ax in fig.axes:
+        for h, lab in zip(*ax.get_legend_handles_labels(), strict=True):
+            if not lab.startswith("_"):
+                uniq.setdefault(lab, h)
+    rows = int(np.ceil(len(uniq) / max(ncol, 1)))
+    height = float(getattr(fig, "_asa_base_height", fig.get_figheight()))
+    fig._asa_base_height = height  # type: ignore[attr-defined]
+    fig.set_figheight(height + 0.3 * rows + (0.3 if title else 0.0))
+    top = 1.0 - (0.3 * rows + (0.3 if title else 0.0)) / fig.get_figheight()
+    fig.tight_layout(rect=(0, 0, 1, top))
+    fig.legend(
+        uniq.values(),
+        uniq.keys(),
+        loc="lower center",
+        ncol=ncol,
+        bbox_to_anchor=(0.5, top),
+        frameon=False,
+    )
+    if title:
+        fig.suptitle(title, x=0.01, y=0.995, ha="left", va="top", color=INK2)
+
+
 # ---------------------------------------------------------------------------
 # Maps
 # ---------------------------------------------------------------------------
@@ -398,15 +425,7 @@ def plot_learning_curves(
             ax.set_xlabel("budget B (samples)")
             ax.set_xticks(sorted(d.budget.unique()))
         axes[0][0].set_ylabel(ylabel or metric)
-        handles, labels = axes[0][0].get_legend_handles_labels()
-        fig.legend(
-            handles,
-            labels,
-            loc="lower center",
-            ncol=min(len(labels), 4),
-            bbox_to_anchor=(0.5, -0.02),
-        )
-        fig.tight_layout(rect=(0, 0.1, 1, 1))
+        _top_legend(fig, ncol=min(len(methods), 4))
     return fig
 
 
@@ -469,13 +488,7 @@ def plot_method_dots(
             ax.set_yticks(range(len(order)))
             ax.set_yticklabels(order)
             ax.grid(axis="y", visible=False)
-        h, lab = axes[0][0].get_legend_handles_labels()
-        uniq = dict(zip(lab, h, strict=True))
-        fig.legend(
-            uniq.values(), uniq.keys(), loc="lower center", ncol=3, bbox_to_anchor=(0.5, -0.01)
-        )
-        fig.suptitle(f"B = {budget}", x=0.01, ha="left", color=INK2)
-        fig.tight_layout(rect=(0, 0.05, 1, 1))
+        _top_legend(fig, ncol=3, title=f"B = {budget}")
     return fig
 
 
@@ -491,8 +504,7 @@ def plot_calibration(summary: pd.DataFrame, budget: int | None = None) -> plt.Fi
         )
         for ax, sc in zip(axes[0], scenarios, strict=True):
             ds = d[d.scenario == sc]
-            ax.axhline(0.95, color=INK2, lw=1, ls="--")
-            ax.text(ax.get_xlim()[0], 0.952, " nominal 0.95", color=INK2, fontsize=7, va="bottom")
+            ax.axhline(0.95, color=INK2, lw=1, ls="--", label="nominal 0.95")
             for fam, g in ds.groupby("family"):
                 ax.errorbar(
                     g.width95_mean,
@@ -526,12 +538,7 @@ def plot_calibration(summary: pd.DataFrame, budget: int | None = None) -> plt.Fi
             ax.set_title(sc.replace("_", " "))
             ax.set_xlabel("mean 95% interval width")
         axes[0][0].set_ylabel("empirical coverage")
-        h, lab = axes[0][0].get_legend_handles_labels()
-        uniq = dict(zip(lab, h, strict=True))
-        fig.legend(
-            uniq.values(), uniq.keys(), loc="lower center", ncol=3, bbox_to_anchor=(0.5, -0.02)
-        )
-        fig.tight_layout(rect=(0, 0.08, 1, 1))
+        _top_legend(fig, ncol=4, title=f"B = {budget}")
     return fig
 
 
@@ -546,10 +553,9 @@ def plot_downstream(summary: pd.DataFrame, budget: int | None = None) -> plt.Fig
         ds = d[d.scenario == sc]
         o = float(ds.re_block_oracle_mean.mean())
         g = float(ds.re_geo_mean.mean())
-        ax.axvline(o, color=INK, lw=1, ls="--")
-        ax.axvline(g, color=INK2, lw=1, ls=":")
-        ax.text(o, ax.get_ylim()[1], " oracle", color=INK, fontsize=7, va="bottom", ha="right")
-        ax.text(g, ax.get_ylim()[1], " geometric", color=INK2, fontsize=7, va="bottom", ha="left")
+        ax.axvline(o, color=INK, lw=1, ls="--", label="oracle: blocks from true map")
+        ax.axvline(g, color=INK2, lw=1, ls=":", label="geometric blocks (no map)")
+    _top_legend(fig, ncol=5, title=f"B = {budget}")
     return fig
 
 
